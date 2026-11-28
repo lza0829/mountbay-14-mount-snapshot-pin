@@ -1,4 +1,5 @@
 from app.db import 连接
+from app.modules.tip_14_mount_snapshot_pin import HASH_ALG, 申请钉字段
 
 STUBS = [
     "绑定递归",
@@ -14,7 +15,7 @@ STUBS = [
     "叠挂覆盖裁决",
     "传播涟漪拒卸",
     "名空间冻结写闸",
-    "挂载快照钉",
+    # "挂载快照钉" 已由 tip_14 落地，不再是空桩
     "忙点继承",
     "卸载回声账",
     "只读升格窗",
@@ -54,12 +55,56 @@ CREATE TABLE IF NOT EXISTS 空桩 (
   名 TEXT PRIMARY KEY,
   状态 TEXT NOT NULL DEFAULT '空桩'
 );
+CREATE TABLE IF NOT EXISTS 钉审计 (
+  流水号 TEXT PRIMARY KEY,
+  挂载号 TEXT NOT NULL,
+  事件 TEXT NOT NULL,
+  申请传播 TEXT NOT NULL DEFAULT '',
+  冻结传播 TEXT NOT NULL DEFAULT '',
+  当前传播 TEXT NOT NULL DEFAULT '',
+  读世代 INTEGER NOT NULL DEFAULT 0,
+  解释来源 TEXT NOT NULL DEFAULT '',
+  结果 TEXT NOT NULL DEFAULT '',
+  时 TEXT NOT NULL
+);
 """
+
+# tip_14 挂载快照钉：挂冻结传播列与读世代实体，同票落账
+钉列 = {
+    "钉法": "TEXT NOT NULL DEFAULT '冻结列'",
+    "冻结传播": "TEXT NOT NULL DEFAULT ''",
+    "读世代": "INTEGER NOT NULL DEFAULT 0",
+    "读快照哈希": "TEXT NOT NULL DEFAULT ''",
+    "hash_alg": f"TEXT NOT NULL DEFAULT '{HASH_ALG}'",
+}
 
 
 def 初始化库() -> None:
     with 连接() as c:
         c.executescript(建表)
+        既有列 = {r["name"] for r in c.execute("PRAGMA table_info(挂载账)").fetchall()}
+        for 列, 声明 in 钉列.items():
+            if 列 not in 既有列:
+                c.execute(f"ALTER TABLE 挂载账 ADD COLUMN {列} {声明}")
+        # 旧库已挂/已卸行回填：按冻结列臂补钉，申请瞬间值取当前传播（冻结列不可变首值）
+        待补 = c.execute(
+            "SELECT * FROM 挂载账 WHERE 读快照哈希=''"
+        ).fetchall()
+        for r in 待补:
+            钉 = 申请钉字段(r["挂载号"], r["目标路径"], r["传播"], "冻结列")
+            c.execute(
+                """UPDATE 挂载账 SET 钉法=?, 冻结传播=?, 读世代=?, 读快照哈希=?, hash_alg=?
+                   WHERE 挂载号=?""",
+                (
+                    钉["钉法"],
+                    钉["冻结传播"],
+                    钉["读世代"],
+                    钉["读快照哈希"],
+                    钉["hash_alg"],
+                    r["挂载号"],
+                ),
+            )
+        c.execute("DELETE FROM 空桩 WHERE 名='挂载快照钉'")
         for n in STUBS:
             c.execute("INSERT OR IGNORE INTO 空桩(名) VALUES (?)", (n,))
         c.commit()

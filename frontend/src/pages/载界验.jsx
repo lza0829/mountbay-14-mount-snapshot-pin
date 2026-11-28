@@ -20,6 +20,29 @@ export default function 载界验() {
             <div className="格"><span className="静">已挂</span><b>{v.已挂数}</b></div>
             <div className="格"><span className="静">忙点</span><b>{v.忙点数}</b></div>
           </div>
+          {v.issues.length > 0 && (
+            <p className="bad">issues：{v.issues.join("；")}</p>
+          )}
+          {v.钉核证 && v.钉核证.length > 0 && (
+            <table className="表" style={{ marginTop: "0.8rem" }}>
+              <thead>
+                <tr><th>挂载号</th><th>钉法</th><th>冻结传播</th><th>当前传播</th><th>读世代</th><th>解释来源</th><th>valid</th></tr>
+              </thead>
+              <tbody>
+                {v.钉核证.map((x) => (
+                  <tr key={x.挂载号}>
+                    <td className="path">{x.挂载号}</td>
+                    <td>{x.钉法}</td>
+                    <td className="path">{x.冻结传播 || "—"}</td>
+                    <td className="path">{x.当前传播}</td>
+                    <td className="path">{x.读世代}</td>
+                    <td>{x.解释来源}</td>
+                    <td className={x.valid ? "ok" : "bad"}>{String(x.valid)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </>
       )}
     </div>

@@ -4,6 +4,7 @@ import 入口 from "./pages/入口.jsx";
 import 名空间册 from "./pages/名空间册.jsx";
 import 挂载账 from "./pages/挂载账.jsx";
 import 传播台 from "./pages/传播台.jsx";
+import 挂钉验收 from "./pages/挂钉验收.jsx";
 import 忙点闸 from "./pages/忙点闸.jsx";
 import 载界验 from "./pages/载界验.jsx";
 
@@ -12,6 +13,7 @@ const 链 = [
   ["/名空间册", "名空间册"],
   ["/挂载账", "挂载账"],
   ["/传播台", "传播台"],
+  ["/挂钉验收", "挂钉验收"],
   ["/忙点闸", "忙点闸"],
   ["/载界验", "载界验"],
 ];
@@ -40,6 +42,7 @@ export default function App() {
           <Route path="/名空间册" element={<名空间册 />} />
           <Route path="/挂载账" element={<挂载账 />} />
           <Route path="/传播台" element={<传播台 />} />
+          <Route path="/挂钉验收" element={<挂钉验收 />} />
           <Route path="/忙点闸" element={<忙点闸 />} />
           <Route path="/载界验" element={<载界验 />} />
         </Routes>
